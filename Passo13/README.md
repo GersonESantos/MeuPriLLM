@@ -21,10 +21,10 @@ O arquivo [`passo13.py`](./passo13.py) executa quatro etapas principais:
    - Codifica cada texto com `tokenizador.encode(texto, allowed_special={"<|endoftext|>"})`, liberando o token especial `<|endoftext|>` caso apareça na entrada.
    - Decodifica cada ID individualmente (`[tokenizador.decode([i]) for i in ids]`) para expor exatamente cada fatia gerada pelo BPE.
 
-3. **Visualização no terminal e em HTML (`gerar_html_tokens`, `exibir_html_notebook`, `exibir_tokens` e `salvar_visualizacao_html`)**
+3. **Visualização no terminal e em HTML (`gerar_html_tokens`, `exibir_html_notebook`, `exibir_tokens` / `show_tokens` e `salvar_visualizacao_html`)**
    - `gerar_html_tokens` monta o bloco HTML com uma caixa colorida por token (usando a paleta pastel `PALETA` e `html.escape` para exibir tokens como `<|endoftext|>` com segurança), os IDs logo abaixo e a contagem total de tokens.
    - `exibir_html_notebook` renderiza o HTML inline automaticamente se o código for executado em Jupyter ou Google Colab (sem exigir `IPython` instalado ao rodar no terminal).
-   - `exibir_tokens` exibe no terminal cada frase com os tokens delimitados por colchetes (`[peça]`), deixando espaços iniciais visíveis, seguidos dos IDs e do total de tokens.
+   - `exibir_tokens` (também exposta com o alias `show_tokens`, igual ao notebook original) exibe no terminal cada frase com os tokens delimitados por colchetes (`[peça]`), deixando espaços iniciais visíveis, seguidos dos IDs e do total de tokens.
    - `salvar_visualizacao_html` grava todas as frases coloridas no arquivo [`tokens_bpe.html`](./tokens_bpe.html), pronto para abrir em qualquer navegador.
 
 4. **Teste com entradas desafiadoras (`executar`)**
@@ -38,25 +38,29 @@ O arquivo [`passo13.py`](./passo13.py) executa quatro etapas principais:
 
 ## Pré-requisitos
 
-- **Python 3.8+** com a biblioteca **`tiktoken`** instalada (já configurada no ambiente virtual `.venv` do **Passo 01**).
+- **Python 3.8+** com a biblioteca **`tiktoken`** instalada (no Python global via `python -m pip install tiktoken`, ou no ambiente virtual `.venv` criado no **Passo 01**).
 
 ---
 
 ## Como executar
 
-Dentro da pasta `Passo13`, com o ambiente virtual ativado no PowerShell:
+Dentro da pasta `Passo13`, execute no PowerShell:
 
 ```powershell
 python passo13.py
 ```
 
-Ou chamando diretamente o Python do `.venv` criado no `Passo01`:
+Para gerar e já abrir [`tokens_bpe.html`](./tokens_bpe.html) automaticamente no navegador padrão:
+
+```powershell
+python passo13.py --abrir
+```
+
+Se preferir usar diretamente o ambiente virtual do **Passo 01**:
 
 ```powershell
 ..\Passo01\.venv\Scripts\python.exe passo13.py
 ```
-
-Após a execução, abra [`tokens_bpe.html`](./tokens_bpe.html) no navegador para ver as caixas coloridas equivalentes à saída HTML do notebook.
 
 ### Saída esperada
 
@@ -99,6 +103,6 @@ ids    : 42337 1044 12520 238 229 318 1802 4 8805  -> 9 tokens
 | `tokenizar_bpe(texto, tokenizador, tokens_especiais)` | Converte o texto em lista de IDs inteiros e decodifica cada ID individualmente para expor os cortes. |
 | `gerar_html_tokens(ids, pecas, paleta)` | Gera o fragmento HTML com caixas coloridas (paleta Wonderland), IDs e contagem total de tokens. |
 | `exibir_html_notebook(bloco_html)` | Exibe o HTML inline quando executado em Jupyter/Colab e ignora silenciosamente no terminal. |
-| `exibir_tokens(texto, tokenizador, paleta)` | Exibe os cortes, IDs e total de tokens no terminal (e no notebook, se aplicável) e retorna `(ids, pecas, bloco_html)`. |
+| `exibir_tokens(texto, tokenizador, paleta)` | Exibe os cortes, IDs e total de tokens no terminal (e no notebook, se aplicável) e retorna `(ids, pecas, bloco_html)`. Também disponível como `show_tokens`. |
 | `salvar_visualizacao_html(blocos_html, caminho)` | Salva os blocos HTML em uma página standalone (`tokens_bpe.html`) para visualização no navegador. |
-| `executar()` | Orquestra o carregamento do BPE, a execução nas quatro frases de exemplo e a geração do arquivo HTML. |
+| `executar(abrir_navegador)` | Orquestra o carregamento do BPE, a execução nas quatro frases de exemplo, a geração do HTML e a abertura opcional no navegador (`--abrir`). |

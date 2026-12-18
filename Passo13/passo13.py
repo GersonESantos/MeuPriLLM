@@ -1,13 +1,15 @@
 # ── Passo 13: Tokenizador BPE real do GPT-2 (tiktoken) e visualização de tokens ─
 # 1. Carrega o tokenizador BPE real do GPT-2 via tiktoken (50.257 tokens no vocabulário).
-# 2. Define exibir_tokens() para fatiar uma frase em subpalavras, mostrar os cortes e IDs
-#    no terminal e montar caixas coloridas em HTML (no notebook ou em arquivo .html local).
+# 2. Define exibir_tokens() (alias show_tokens) para fatiar uma frase em subpalavras,
+#    mostrar os cortes e IDs no terminal e montar caixas coloridas em HTML.
 # 3. Testa o tokenizador em entradas difíceis: palavra inédita ("pizza"), palavras inventadas
 #    ("Jabberwocky", "galumphed"), palavra muito longa e mistura de emoji com números.
 
-import html      # escapa caracteres especiais (<, >, &) ao montar HTML com segurança
-import os        # manipulação de arquivos e caminhos no sistema
-import tiktoken  # tokenizador BPE oficial compatível com o GPT-2 (OpenAI)
+import html        # escapa caracteres especiais (<, >, &) ao montar HTML com segurança
+import os          # manipulação de arquivos e caminhos no sistema
+import sys         # leitura de argumentos simples de linha de comando (ex.: --abrir)
+import webbrowser  # abre a visualização HTML no navegador padrão quando solicitado
+import tiktoken    # tokenizador BPE oficial compatível com o GPT-2 (OpenAI)
 
 DIRETORIO_BASE              = os.path.dirname(os.path.abspath(__file__))
 CODIFICACAO_BPE             = "gpt2"
@@ -51,8 +53,8 @@ def gerar_html_tokens(ids, pecas, paleta=PALETA):
         for idx in ids
     )
     return (
-        f'<div style="margin:10px 0">'
-        f'<div>{caixas}</div>'
+        f'<div style="margin:12px 0">'
+        f'<div style="line-height:1.9">{caixas}</div>'
         f'<div style="margin-top:4px">{ids_html}'
         f' &nbsp;<b style="color:#A5303C">&rarr; {len(ids)} tokens</b></div>'
         f'</div>'
@@ -117,7 +119,7 @@ def salvar_visualizacao_html(blocos_html, caminho):
     return caminho
 
 
-def executar():
+def executar(abrir_navegador=False):
     """Carrega o BPE do GPT-2, testa as frases de exemplo e gera a visualização em HTML."""
     bpe = carregar_tokenizador()
     print(f"tamanho do vocabulário: {bpe.n_vocab:,}\n")
@@ -132,8 +134,16 @@ def executar():
     caminho_html = os.path.join(DIRETORIO_BASE, ARQUIVO_HTML)
     salvar_visualizacao_html(blocos_html, caminho_html)
     print(f"🎨 Visualização colorida salva em: {caminho_html}")
+
+    if abrir_navegador:
+        webbrowser.open(f"file:///{caminho_html.replace(os.sep, '/')}")
+
     return bpe, resultados, caminho_html
 
 
+# Alias compatível com o nome da função no notebook original (cell-012)
+show_tokens = exibir_tokens
+
+
 if __name__ == "__main__":
-    executar()
+    executar(abrir_navegador="--abrir" in sys.argv[1:])
